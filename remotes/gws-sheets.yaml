@@ -80,3 +80,20 @@ toolPreview:
       sheetId: Required. The ID of the sheet to insert into.
       spreadsheetId: Required. The ID of the spreadsheet to update.
       startIndex: Required. The 0-based start index of the insertion (inclusive).
+  - name: copy_sheet_to_another_spreadsheet
+    description: Copies a single sheet from a spreadsheet to another spreadsheet.
+    params:
+      destinationSpreadsheetId: Required. The ID of the spreadsheet to copy the sheet to.
+      sheetId: Required. The ID of the sheet to copy.
+      spreadsheetId: Required. The ID of the spreadsheet containing the sheet to copy.
+  - name: batch_clear_values
+    description: Clears one or more ranges of values from a spreadsheet.
+    params:
+      ranges: Required. The ranges to clear, in [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts#cell).
+      spreadsheetId: Required. The ID of the spreadsheet to update.
+  - name: append_values
+    description: Appends values to a spreadsheet.
+    params:
+      range: Required. The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts#cell) of a range to search for a logical table of data. Values are appended after the last row of the table.
+      spreadsheetId: Required. The ID of the spreadsheet to update.
+      values: Required. The values to append.

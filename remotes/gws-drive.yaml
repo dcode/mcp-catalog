@@ -84,6 +84,14 @@ toolPreview:
     description: Call this tool to list the permissions of a Drive File.
     params:
       fileId: Required. The ID of the file to get permissions for.
+  - name: get_shared_drive_metadata
+    description: Call this tool to find general metadata about a user's shared drive.
+    params:
+      sharedDriveId: Required. The ID of the shared drive to get.
+  - name: list_file_revisions
+    description: Call this tool to list the revisions of a Google Drive file.
+    params:
+      fileId: Required. The ID of the file to list revisions for.
   - name: list_recent_files
     description: Call this tool to find recent files for a user specified a sort order. Default sort order is `recency` if orderBy is not set or set to an unsupported value.
     params:
@@ -93,11 +101,23 @@ toolPreview:
       pageSize: The maximum number of files to return.
       pageToken: The page token to use for pagination.
       snippetVerbosity: Optional. Set to specify how verbose the snippets should be. Defaults to `DETAILED` if not set. Must not be set if `excludeContentSnippets` is `true`.
+  - name: list_shared_drives
+    description: 'Search for shared drives using a structured query (syntax: `query_term operator values`).'
+    params:
+      pageSize: The maximum number of shared drives to return in each page.
+      pageToken: The page token to use for pagination.
+      query: The query to search for shared drives.
   - name: read_file_content
     description: Call this tool to fetch a natural language representation of a known Drive file, and if specified, its comments.
     params:
       fileId: Required. The ID of the file to retrieve.
       includeComments: 'Whether to include comments in the response. Set to true when the user asks about comments, feedback, action items, open questions, or discussion threads on the file, or before replying to or resolving a comment. Comments will be inlined in the text content of the file with a mapping to the comment threads. Note: Comments are only supported for Google Docs, Slides, and Sheets.'
+  - name: request_access
+    description: Call this tool to request access to a Google Drive file.
+    params:
+      emailMessage: Optional. Optional message embedded in the request. This will appear in the email sent to the owner of the file.
+      fileId: Required. The ID of the file to request access to.
+      role: 'Required. The role to request. Supported roles (in descending order of access level): * `writer` * `commenter` * `reader`'
   - name: search_files
     description: "Search for Drive files using a structured query (syntax: `query_term operator values`). Only terms in this list are supported. Combine clauses with `and`, `or`, `not`, and parentheses. String values must be single-quoted; escape embedded quotes as `\\'`."
     params:
@@ -109,6 +129,25 @@ toolPreview:
       pageToken: The page token to use for pagination.
       query: The search query.
       snippetVerbosity: Optional. Set to specify how verbose the snippets should be. Defaults to `DETAILED` if not set. Must not be set if `excludeContentSnippets` is `true`.
+  - name: trash_file
+    description: Moves a Google Drive file to the user's trash. It does not permanently delete the file.Returns an empty response upon successful completion.
+    params:
+      fileId: Required. The ID of the file to trash.
+  - name: update_file
+    description: Call this tool to update the metadata of, or lock/unlock, a Google Drive file.
+    params:
+      description: Optional. The updated description of the file. If provided as an empty string, clears the existing description.
+      downloadRestriction: Optional. Restrictions applied to downloading, printing, and copying the file. Only the file's owner (or an organizer in a shared drive) can modify download restrictions. Cannot be set on folders, Google Sites, or Google Forms.
+      etag: Optional. Opaque version token used for optimistic concurrency control (preventing concurrent edit conflicts). If set, the update fails with FAILED_PRECONDITION if the file has been modified since the etag was returned. OMIT this field if you have not previously retrieved the file. Never fabricate or manually format an etag value.
+      fileId: Required. The ID of the file to update.
+      folderColorRgb: The updated color of the folder, as an RGB hex string in the format `#RRGGBB` (e.g. `#4986e7`). Only applies to folders. The color is snapped to the nearest color in Drive's folder color palette.
+      inheritedPermissionsDisabled: Optional. Whether inherited permissions are disabled on the folder. Set to true to disable inherited permissions (restricting access to only users with direct permissions on the folder), or false to re-enable inherited permissions. Only supported for folders.
+      parentId: The updated parent id of the file. If the file has an existing parent, it will be replaced, resulting in a folder move. If provided, must not be empty.
+      readOnly: Optional. Whether the content of the file is read-only. Setting this to true locks the file to prevent edits, comments, suggestions, and title changes. Setting this to false unlocks a previously locked file.
+      readOnlyReason: Optional. Optional reason for why the file was put into a read-only (locked) state. Can only be set when `readOnly` is set to true.
+      starred: Updates the starred state of the file.
+      title: The updated title of the file. If provided, must not be empty.
+      writersCanShare: Optional. Whether users with only writer permission can modify the file's permissions and share the file.
   - name: upload_file_revision
     description: Call this tool to upload a new content revision for an existing blob file in Google Drive.
     params:
