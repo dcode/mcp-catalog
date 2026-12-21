@@ -52,41 +52,89 @@ toolPreview:
       bcc: Optional. The blind carbon copy recipients of the email draft. Each string MUST be a valid plain email address (e.g., "user@example.com").
       body: Optional. The plain text body content of the email draft. Do NOT format this field with Markdown (such as headers `#`, bold `**`, bullet points `*`, or tables `|`). If formatted rich text is desired, use `htmlBody` instead. If `htmlBody` is also provided, this field is treated as the plain-text alternative.
       cc: Optional. The carbon copy recipients of the email draft. Each string MUST be a valid plain email address (e.g., "user@example.com").
-      htmlBody: Optional. The HTML content of the email draft. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed.
+      htmlBody: Optional. The HTML content of the email draft. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. When providing body content, pass only one of `body` or `htmlBody` (if both are provided, `body` is used as the plain-text alternative).
       includeSignature: Optional. Whether to append the user's configured Gmail web signature to the draft. Defaults to false.
       replyToMessageId: Optional. The ID of the message to reply to. If provided, this will be used as the reply-to message ID for the email draft, and the `body` and `htmlBody` will be appended to the original message body.
       subject: Optional. The subject line of the email. Defaults to empty if not provided.
       to: Optional. The primary recipients of the email draft. Each string MUST be a valid plain email address (e.g., "user@example.com").
+  - name: update_draft
+    description: "Updates an existing draft email in the authenticated user's Gmail account. This operation supports merge semantics: fields provided in the request (non-empty) will overwrite the corresponding fields in the draft, while omitted (or empty) fields will preserve their existing values."
+    params:
+      attachments: Optional. The attachments to include in the email. The combined size of attachments in the message cannot exceed 25MB. If you need to send files larger than 25MB, upload the file to Drive first and then insert the Drive link into `body` or `htmlBody`. If omitted or empty, any existing attachments on the draft will be removed. This doesn't affect Drive files attached in Gmail (see `body`).
+      bcc: Optional. The blind carbon copy recipients of the email draft. Each string MUST be a valid plain email address (e.g., "user@example.com"). If omitted or empty, the existing recipients are preserved.
+      body: Optional. The plain text body content of the email draft. Do NOT format this field with Markdown (such as headers `#`, bold `**`, bullet points `*`, or tables `|`). If formatted rich text is desired, use `htmlBody` instead. If `htmlBody` is also provided, this field is treated as the plain-text alternative. If both `body` and `htmlBody` are omitted or empty, the existing body is preserved.
+      cc: Optional. The carbon copy recipients of the email draft. Each string MUST be a valid plain email address (e.g., "user@example.com"). If omitted or empty, the existing recipients are preserved.
+      draftId: Required. The unique identifier of the draft to update.
+      htmlBody: Optional. The HTML content of the email draft. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. When updating the body, pass only one of `body` or `htmlBody` (if both are provided, `body` is used as the plain-text alternative).
+      subject: Optional. The subject line of the email. If omitted or empty, the existing subject is preserved.
+      to: Optional. The primary recipients of the email draft. Each string MUST be a valid plain email address (e.g., "user@example.com"). If omitted or empty, the existing recipients are preserved.
+  - name: send_message
+    description: Sends a new email message immediately from the authenticated user's Gmail account.
+    params:
+      attachments: Optional. The attachments to include in the email. The combined size of attachments in the message cannot exceed 25MB. If you need to send files larger than 25MB, upload the file to Drive first and then insert the Drive link into `body` or `htmlBody`.
+      bcc: Optional. The blind carbon copy recipients of the email. Each string MUST be a valid plain email address (e.g., "user@example.com").
+      body: Optional. The plain text body content of the email. Do NOT format this field with Markdown (such as headers `#`, bold `**`, bullet points `*`, or tables `|`). If formatted rich text is desired, use `htmlBody` instead. If `htmlBody` is also provided, this field is treated as the plain-text alternative.
+      cc: Optional. The carbon copy recipients of the email. Each string MUST be a valid plain email address (e.g., "user@example.com").
+      draftId: Optional. The unique identifier of an existing draft to send. If provided, the other fields (`to`, `cc`, `bcc`, `subject`, `body`, `htmlBody`, `attachments`, `replyToMessageId`, `replyThreadId`, `includeSignature`) are ignored, and the specified draft is sent as is.
+      htmlBody: Optional. The HTML content of the email. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. When providing body content, pass only one of `body` or `htmlBody` (if both are provided, `body` is sent as the plain-text alternative).
+      includeSignature: Optional. Whether to append the user's configured Gmail web signature to the email. Ignored if `draftId` is provided. Defaults to false.
+      replyThreadId: Optional. The unique identifier of the thread to send this message in. If provided, the sent message will be threaded under the specified thread. Compatible with all scopes including send-only (gmail.send).
+      replyToMessageId: "Optional. The unique identifier of the message to reply to. If provided, this message will be threaded in reply to the specified message. Note: Resolving a message by ID requires read permissions (e.g., 'gmail.modify' or 'gmail.compose'). If the caller only has send-only permissions ('gmail.send'), use `replyThreadId` instead."
+      subject: Optional. The subject line of the email.
+      to: Optional. The primary recipients of the email. When `draftId` is not provided, at least one recipient across `to`, `cc`, or `bcc` is required. Each string MUST be a valid plain email address (e.g., "user@example.com").
+  - name: reply
+    description: Replies to a specific email message in the authenticated user's Gmail account. Supports replying to only the sender or to all recipients (reply-all) via the `replyAll` parameter.
+    params:
+      attachments: Optional. The attachments to include in the email reply. The combined size of attachments in the message cannot exceed 25MB. If you need to send files larger than 25MB, upload the file to Drive first and then insert the Drive link into `body` or `htmlBody`.
+      bcc: Optional. The blind carbon copy recipients of the email reply. Each string MUST be a valid plain email address (e.g., "user@example.com").
+      body: Optional. The plain text body content of the reply. Do NOT format this field with Markdown (such as headers `#`, bold `**`, bullet points `*`, or tables `|`). If formatted rich text is desired, use `htmlBody` instead. If `htmlBody` is also provided, this field is treated as the plain-text alternative. If `htmlBody` is not provided, then `body` is required.
+      cc: Optional. The carbon copy recipients of the email reply. If specified, overrides the default CC recipients. Each string MUST be a valid plain email address (e.g., "user@example.com").
+      htmlBody: Optional. The HTML content of the reply. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. Provide either `body` or `htmlBody` (if both are provided, `body` is sent as the plain-text alternative; if `body` is not provided, `htmlBody` is required).
+      includeSignature: Optional. Whether to append the user's configured Gmail web signature to the reply. Defaults to false.
+      messageId: Required. The unique identifier of the message to reply to. If you want to reply to an existing thread, first retrieve the thread via `get_thread` to find the `messageId` of the last message in the thread. Pass that `messageId` here to ensure proper threading.
+      replyAll: Optional. Whether to reply to all recipients. Defaults to false.
+      to: Optional. The primary recipients of the email reply. If specified, overrides the default reply recipients. Each string MUST be a valid plain email address (e.g., "user@example.com").
+  - name: forward
+    description: Forwards a specific email message in the authenticated user's Gmail account. Optional comments can be added before the forwarded message using `forwardText` for plain text (do NOT format with Markdown) or `htmlBody` for rich HTML. Additional attachments can be included via the `attachments` field (in addition to any attachments on the original message), but the combined size cannot exceed 25MB.
+    params:
+      attachments: Optional. New attachments to include in the forwarded email, in addition to any attachments already present on the original message. The combined size of attachments in the message cannot exceed 25MB. If you need to send files larger than 25MB, upload the file to Drive first and then insert the Drive link into `forwardText` or `htmlBody`.
+      bcc: Optional. The blind carbon copy recipients of the email. Each string MUST be a valid plain email address (e.g., "user@example.com").
+      cc: Optional. The carbon copy recipients of the email. Each string MUST be a valid plain email address (e.g., "user@example.com").
+      forwardText: Optional. Plain text comments to add before the forwarded message. Do NOT format this field with Markdown (such as headers `#`, bold `**`, bullet points `*`, or tables `|`). If formatted rich text is desired, use `htmlBody` instead. If `htmlBody` is also provided, this field is treated as the plain-text alternative.
+      htmlBody: Optional. The HTML content of the comments to add before the forwarded message. If provided, this will be used as the rich-text version of the forward comments. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed.
+      includeSignature: Optional. Whether to append the user's configured Gmail web signature to the forwarded message. Defaults to false.
+      messageId: Required. The unique identifier of the message to forward. A specific `messageId` is required to forward, which can be obtained by retrieving the thread via `get_thread`.
+      to: Optional. The primary recipients of the email. At least one recipient across `to`, `cc`, or `bcc` is required. Each string MUST be a valid plain email address (e.g., "user@example.com").
   - name: list_drafts
     description: Lists draft emails from the authenticated user's Gmail account, optionally filtered by a query string.
     params:
-      pageSize: Optional. The maximum number of drafts to return. If unspecified, defaults to 20. The maximum allowed value is 50.
-      pageToken: Optional. A token received from a previous `list_drafts` call to retrieve the next page of results. Leave empty to fetch the first page. This is primarily used for pagination to continue fetching results from where the previous `ListDraft` call left off, especially when the number of drafts matching the query exceeds the `pageSize` limit.
+      pageSize: Optional. The maximum number of drafts to return. If unspecified or 0, defaults to 20. The maximum allowed value is 50.
+      pageToken: Optional. A token received from a previous `list_drafts` call to retrieve the next page of results. Leave empty to fetch the first page. This is primarily used for pagination to continue fetching results from where the previous `list_drafts` call left off, especially when the number of drafts matching the query exceeds the `pageSize` limit.
       query: Optional. A query string to filter the drafts. Natural language queries must be pre-converted into Gmail compatible syntax queries to use this tool. If omitted, all drafts (excluding spam and trash by default) are listed. The tool inherently only searches for drafts.
       view: Optional. Controls the fields populated for drafts in the draft list. Defaults to returning metadata only (`id`, `threadId`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`). Set to `DRAFT_VIEW_FULL` to include `subject` and `plaintextBody` content.
   - name: get_draft
     description: Retrieves a specific draft email from the authenticated user's Gmail account by ID, including its `viewUrl` for viewing and editing in the Gmail Web UI.
     params:
       draftId: Required. The unique identifier of the draft to fetch.
-      messageFormat: Optional. Specifies the format of the draft returned. Defaults to `PLAIN_TEXT`.
+      messageFormat: Optional. Specifies the format of the draft returned. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed. `RAW` is only supported for body-only drafts without attachments or non-body MIME parts; use `PLAIN_TEXT` or `FULL_CONTENT` otherwise.
   - name: get_thread
-    description: Retrieves a specific email thread from the authenticated user's Gmail account, including its `viewUrl` and a list of its messages (each with their own `viewUrl`).
+    description: Retrieves an email thread from the authenticated user's Gmail account, including its `viewUrl` and its messages (each with its own `viewUrl`).
     params:
-      messageFormat: 'Optional. Specifies the format of the messages returned within the thread. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed. Note: `MINIMAL` format returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable).'
+      messageFormat: 'Optional. Specifies the format of the messages returned within the thread. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed. Note: `MINIMAL` format returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable).'
       threadId: Required. The unique identifier of the thread to fetch.
   - name: get_message
-    description: Retrieves a specific email message from the authenticated user's Gmail account by its unique message ID, including its `viewUrl`.
+    description: Retrieves a single email message in Gmail by `messageId`, including `viewUrl`, body content, and attachment metadata.
     params:
-      messageFormat: Optional. Specifies the format of the message returned. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed.
+      messageFormat: Optional. Specifies the format of the message returned. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed. `RAW` is only supported for body-only messages without attachments or non-body MIME parts; use `PLAIN_TEXT` or `FULL_CONTENT` otherwise.
       messageId: Required. The unique identifier of the message to fetch.
   - name: search_threads
-    description: Lists email threads from the authenticated user's Gmail account.
+    description: Searches and lists email threads in Gmail with search `query` and pagination (`pageSize` 1-50, default 20; `pageToken`).
     params:
       includeTrash: Optional. Include threads from TRASH in the results. Defaults to false.
-      pageSize: Optional. The maximum number of threads to return. If unspecified, defaults to 20. The maximum allowed value is 50.
-      pageToken: Optional. Page token to retrieve a specific page of results in the list. Leave empty to fetch the first page. This is primarily used for pagination to continue fetching results from where the previous `SearchThreads` call left off, especially when the number of threads matching the query exceeds the `pageSize` limit.
+      pageSize: Optional. The maximum number of threads to return. If unspecified or 0, defaults to 20. The maximum allowed value is 50.
+      pageToken: Optional. Page token to retrieve a specific page of results in the list. Leave empty to fetch the first page. This is primarily used for pagination to continue fetching results from where the previous `search_threads` call left off, especially when the number of threads matching the query exceeds the `pageSize` limit.
       query: Optional. A query string to filter the threads. Natural language queries must be pre-converted into Gmail syntax queries to use this tool. If omitted, all threads (excluding spam and trash by default) are listed.
-      view: Optional. Controls the fields populated for threads in the thread list. Defaults to `THREAD_VIEW_MINIMAL`. `THREAD_VIEW_MINIMAL` returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable).
+      view: Optional. Controls the fields populated for threads in the thread list. Defaults to `THREAD_VIEW_MINIMAL`. `THREAD_VIEW_MINIMAL` returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable).
   - name: label_thread
     description: Adds labels to an entire thread in the authenticated user's Gmail account. This operation affects all messages currently in the thread and any future messages added to it.
     params:
@@ -128,9 +176,9 @@ toolPreview:
   - name: update_message_labels
     description: Atomically adds and/or removes labels from a specific message in the authenticated user's Gmail account.
     params:
-      addLabelIds: Optional. The IDs of the labels to add. Can be a system label ID (e.g., `INBOX`, `STARRED`, `UNREAD`, `IMPORTANT`) or a user-defined label ID.
+      addLabelIds: Optional. The IDs of the labels to add. Can be a system label ID (e.g., `INBOX`, `STARRED`, `UNREAD`, `IMPORTANT`) or a user-defined label ID. `TRASH` and `SPAM` cannot be added with this tool.
       messageId: Required. The ID of the message to modify labels for.
-      removeLabelIds: Optional. The IDs of the labels to remove. Can be a system label ID or a user-defined label ID.
+      removeLabelIds: Optional. The IDs of the labels to remove. Can be a system label ID (e.g., `INBOX`, `STARRED`, `UNREAD`, `IMPORTANT`) or a user-defined label ID. `TRASH` and `SPAM` cannot be removed with this tool.
   - name: unlabel_message
     description: Removes one or more labels from a specific message in the authenticated user's Gmail account. To find the message ID, use the `get_thread` tool. If unsure of a user label's ID, use the `list_labels` tool first to discover available labels and their IDs.
     params:
@@ -166,3 +214,22 @@ toolPreview:
       displayName: Required. The display name of the label to create. Supports nested label hierarchy using `/` (e.g., `Projects/Alpha/Sprint-1`).
       labelListVisibility: Optional. The visibility of the label in the label list in the Gmail web interface. Defaults to `LABEL_SHOW`.
       messageListVisibility: Optional. The visibility of messages with this label in the message list in the Gmail web interface. Defaults to `SHOW`.
+  - name: create_filter
+    description: Creates a new email filter and routing rule in the authenticated user's Gmail account.
+    params:
+      action: Required. The action to perform on matching messages.
+      criteria: Required. The criteria for matching messages.
+  - name: update_label
+    description: Modifies an existing label's name, color, and visibility settings in the user's Gmail account.
+    params:
+      color: 'Deprecated: Do not use. Use `colorPreset` instead. Legacy field for raw text and background color hex strings.'
+      colorPreset: Optional. The new color preset tile to assign to the label. Select from predefined contrast-safe color options (e.g., LABEL_COLOR_PRESET_RED, LABEL_COLOR_PRESET_BLUE, LABEL_COLOR_PRESET_BLACK, LABEL_COLOR_PRESET_GREEN). If omitted, existing label color is preserved.
+      displayName: Optional. The human-readable display name of the label.
+      labelId: Required. The unique identifier of the label to modify. Use the `list_labels` tool to get the corresponding label id to a display name for user-defined labels.
+      labelListVisibility: Optional. The new visibility of the label in the label list in the Gmail web interface.
+      messageListVisibility: Optional. The new visibility of messages with this label in the message list in the Gmail web interface.
+  - name: list_filters
+    description: Lists the user-defined email filters and routing rules in the authenticated user's Gmail account.
+    params:
+      pageSize: Optional. The maximum number of filters to return. If unspecified or 0, defaults to 20. Values above 50 are coerced to 50.
+      pageToken: Optional. A token received from a previous `ListFilters` call to retrieve the next page.

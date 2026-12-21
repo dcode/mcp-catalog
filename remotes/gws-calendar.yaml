@@ -74,7 +74,7 @@ toolPreview:
   - name: suggest_time
     description: Suggests time periods across one or more calendars.
     params:
-      attendeeEmails: Required. Attendee emails to find free time for.
+      attendeeEmails: Required. Attendee emails to find free time for. Attendees whose calendar cannot be resolved or accessed are omitted from the calculation and returned in `omittedAttendees`.
       durationMinutes: 'Optional. Min duration of free slot in minutes. Default: `30`.'
       endTime: Required. Query interval end (ISO 8601). Follows the same rules as `startTime`.
       preferences: Preferences to find suggested time.
@@ -84,7 +84,7 @@ toolPreview:
     description: Creates an event on the given calendar.
     params:
       addGoogleMeetUrl: 'Optional. Create and add a Google Meet URL. Default: `false`.'
-      allDay: Optional. Whether the event spans the entire day. If true, start/end times are treated as midnight.
+      allDay: Optional. Whether the event spans the entire day. If true, start/end times are treated as midnight. Set this to true when the user asks for one or more whole days (for example, "all day" or "block out the entire day on Monday"), with `startTime` on the first day and `endTime` on the day after the last day. Do NOT limit a whole day to working hours.
       attachments: Optional. File attachments.
       attendeeEmails: 'Optional. Deprecated: use `attendees` instead.'
       attendees: Optional. Attendees of the event. For events that are created on the user's primary calendar with at least one other attendee, the current user will automatically be added as an attendee if not already included.
@@ -113,7 +113,7 @@ toolPreview:
       addedAttachments: Optional. File attachments to add to the event.
       addedAttendeeEmails: 'Optional. Deprecated: use `addedAttendees` instead.'
       addedAttendees: Optional. Attendees to add to the event.
-      allDay: Optional. Changes the event to all-day. If set, `startTime`/`endTime` must also be provided.
+      allDay: Optional. Changes the event to all-day. Set this to true when the user asks to move the event to one or more whole days, with `startTime` on the first day and `endTime` on the day after the last day. If set, `startTime`/`endTime` must also be provided. For `OUT_OF_OFFICE` and `FOCUS_TIME` events, leave this unset and use midnight-to-midnight times.
       availability: Optional. Whether the event blocks time on the calendar.
       calendarId: 'Optional. ID of the calendar containing the event. Email address - can be resolved using `list_calendars`. Default: primary calendar.'
       colorId: Optional. New color of the event. For a list of color IDs, refer to the documentation of the Event resource.
@@ -123,7 +123,7 @@ toolPreview:
       googleMeetUrl: Optional. Allows attaching an existing Google Meet URL or meeting ID to the event. Overrides the value of `addGoogleMeetUrl`.
       guestPermissions: Optional. Guest permission settings for this event.
       location: Optional. New location.
-      notificationLevel: 'Optional. Email notification to send for this event update. Default: `ALL`.'
+      notificationLevel: 'Optional. Email notification to send for this event update. Default: `EXTERNAL_ONLY` for room-only updates, `ALL` otherwise.'
       overrideReminders: Optional. If set, replaces all existing reminders for the event.
       removedAttachmentFileUrls: Optional. File attachments to remove from the event.
       removedAttendeeEmails: Optional. The attendees of the event to remove, as email addresses.
@@ -147,8 +147,8 @@ toolPreview:
       responseComment: Optional. The user's comment attached to the response.
       responseStatus: "Required. The new user's response status of the event. Possible values are: - `declined` - The attendee has declined the invitation. - `tentative` - The attendee has tentatively accepted the invitation. - `accepted` - The attendee has accepted the invitation."
   - name: search_events
-    description: Searches events on the user's primary calendar using semantic search.
+    description: Searches events on the user's primary calendar using semantic search. Requires a non-empty `query` string (max 10240 UTF-8 bytes). To list or filter events by time range without a search query, use `list_events` instead.
     params:
-      pageSize: Optional. Maximum number of entries returned on one result page.
-      pageToken: Optional. Token specifying which result page to return.
-      query: Required. Query string to search for events (case-insensitive).
+      pageSize: Optional. Maximum number of entries returned on one result page. Default `20`, max `50` (values above `50` are clamped to `50`).
+      pageToken: Optional. Token specifying which result page to return. Must be the `nextPageToken` from a previous `search_events` call with the same `query`.
+      query: Required. Non-empty query string to search for events (case-insensitive, max 10240 UTF-8 bytes). Must contain at least one non-whitespace character. Use `list_events` to list or filter events by time range without a search query.

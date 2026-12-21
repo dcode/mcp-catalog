@@ -79,5 +79,69 @@ toolPreview:
       conversationId: Required. The ID of the conversation (e.g., 'spaces/AAAA...') to send the message to.
       footerCitedSources: Optional. Top-level cited sources displayed as reference cards at the bottom (footer) of the message. A maximum of 50 cited sources are allowed in total across all inline citations and footer sources in a message.
       inlineCitations: Optional. Inline citations referenced within `messageText` via `chat-citation` tags. A maximum of 20 inline citations are allowed per message. Unreferenced inline citations (those without a matching `chat-citation` tag in `messageText`) are ignored and do not cause a validation error.
-      messageText: Required. The main content of the message. Formatting can be added using standard Markdown (note that tables are NOT supported).
+      messageText: Required. The main content of the message. Formatting can be added using standard Markdown.
       threadId: Optional. The ID of the thread (e.g., 'spaces/AAAA.../threads/BBBB...') to send the message to. If not set, the message will be sent to a new thread.
+  - name: create_conversation
+    description: Creates a Google Chat conversation (named space, direct message (DM), or group chat) with optional space description, history state, and external user access.
+    params:
+      description: Optional. Description of the named space being created, at most 4,096 characters. Only supported when `displayName` is set (creating a `NAMED_SPACE`); must not be set when creating a `DIRECT_MESSAGE` or `GROUP_CHAT`.
+      displayName: Optional. Display name of the conversation, at most 128 characters. At least one of `displayName` or `members` must be provided. If set, a NAMED_SPACE will be created. If not set, members must be specified, and either a DIRECT_MESSAGE or a GROUP_CHAT will be created based on the number of members specified.
+      externalUserAllowed: Optional. Whether the created `NAMED_SPACE` allows external users (users outside the caller's organization). Defaults to `false`. Only supported when `displayName` is set (creating a `NAMED_SPACE`); must not be set to `true` when creating a `DIRECT_MESSAGE` or `GROUP_CHAT`. Setting this to `true` always requires user confirmation.
+      historyOn: 'Optional. Initial message history state for the conversation: `true` turns message history on (`HISTORY_ON`), and `false` turns message history off (`HISTORY_OFF`). When omitted, the workspace or conversation default history state is used.'
+      members: Optional. List of email addresses to add to the conversation, excluding the caller. At least one of `displayName` or `members` must be provided. If only one member is specified, and `displayName` is not set, a DIRECT_MESSAGE will be created. If multiple members are specified and `displayName` is not set, a GROUP_CHAT will be created.
+  - name: add_reaction
+    description: Adds a reaction to a Google Chat message.
+    params:
+      emoji: Required. The unicode string of the emoji to add.
+      messageId: 'Required. Resource name of the message. Format: spaces/{space}/messages/{message}'
+  - name: list_memberships
+    description: Lists memberships in a Google Chat conversation.
+    params:
+      conversationId: 'Required. The ID of the conversation to list memberships for. Format: spaces/{space}'
+      includeGroups: Optional. Field in development. Do not use unless explicitly instructed. When `true`, Google Group memberships in the conversation are also fetched and returned in `group_memberships`. Defaults to `false` (returning only human and app memberships in `memberships`).
+      membershipFilter: Optional. Specifies the subset of memberships to return. If unspecified, only JOINED memberships are returned.
+      pageSize: 'Optional. The maximum number of memberships to return. The service may return fewer than this value. If unspecified or set to a non-positive value, a default value of 20 is used. The maximum allowed value is 50. Note: Chat app (`UserType.APP`) memberships appear on the final page(s) after all human and group pages complete; paginate until `next_page_token` is empty when listing or locating apps.'
+      pageToken: Optional. A page token, received from a previous list_memberships call. Provide this to retrieve the subsequent page.
+  - name: add_membership
+    description: Adds a human user or Google Group member to a Google Chat conversation.
+    params:
+      appId: 'Optional. Field in development. Do not use unless explicitly instructed. Resource name of the Chat app to add to the conversation. Format: `users/{user}`. `users/me` and `users/app` are not supported. Requires interactive user confirmation, because the app can access messages in the conversation. Mutually exclusive with `member_email` and `group_email`.'
+      conversationId: 'Required. The ID of the conversation to add the member to. Format: spaces/{space}'
+      groupEmail: Optional. The email address of the Google Group to add to a named space. Supported only in named spaces (not DMs or group chats). Exactly one of `member_email` or `group_email` must be set.
+      memberEmail: Optional. The email address of the user to add as a member. Exactly one of `member_email` or `group_email` must be set.
+  - name: update_membership
+    description: Updates a user's membership role in a Google Chat conversation.
+    params:
+      conversationId: 'Required. The ID of the conversation to update the membership in. Format: spaces/{space}'
+      memberEmail: Required. The email of the user whose role to update.
+      role: Optional. The role of the user to update to. If this field is not present, then the role is unchanged.
+  - name: remove_membership
+    description: Removes a human user or Chat app membership from a Google Chat conversation, or leaves the conversation as the calling user.
+    params:
+      conversationId: 'Required. The ID of the conversation to remove the membership from. Format: spaces/{space}'
+      memberEmail: Optional. The email of the member to remove. Exactly one of `member_email` or `member_id` must be set.
+      memberId: Optional. Resource name of the member to remove (`users/{user}` from `list_memberships`, including Chat apps with `UserType.APP` or users without a visible email) or `users/me` for the calling user to leave a space or space-backed group chat. `users/app` and `groups/{group}` are not supported. Exactly one of `member_email` or `member_id` must be set.
+  - name: mark_as_read
+    description: Marks Google Chat conversations and threads as read for the calling user.
+    params:
+      conversationIds: "Optional. The list of conversation IDs to update calling user's read state. At least one of `conversationIds` or `threadIds` must be provided. Supports bulk updates up to 10 entries. Format: spaces/{space}"
+      threadIds: "Optional. The list of thread IDs to update calling user's read state. At least one of `conversationIds` or `threadIds` must be provided. Supports bulk updates up to 10 entries. Format: spaces/{space}/threads/{thread}"
+  - name: mark_as_unread
+    description: Marks a Google Chat conversation or thread as unread for the calling user.
+    params:
+      conversationId: 'The conversation ID to mark as unread. Format: spaces/{space}. Only one of this field or threadId should be set.'
+      lastReadTime: Required. The timestamp at which to mark the conversation or thread as unread. If the timestamp is before the calling user's current read state timestamp, the read state is updated to this timestamp. Otherwise, the request is a no-op and returns a successful response without modifying the read state.
+      threadId: 'The thread ID to mark as unread. Format: spaces/{space}/threads/{thread}. Only one of this field or conversationId should be set.'
+  - name: update_notification_settings
+    description: Updates space notification preferences and mute state for a conversation (Google Chat space, group chat, or direct message), or thread follow state (`threadId` + `followState`) for a specific thread, to manage conversational noise and protect focus time.
+    params:
+      conversationId: 'Optional. Resource name of the conversation, format: spaces/{space}. Required when `thread_id` is not specified.'
+      followState: Optional. Follow state to set for the thread specified by `thread_id`.
+      muteSetting: Optional. Mute status for the space.
+      notificationSetting: Optional. Notification frequency preference for the space.
+      threadId: "Optional. Resource name of the thread, format: spaces/{space}/threads/{thread}. When set, updates the calling user's follow_state for the thread instead of space notification_setting or mute_setting."
+  - name: get_notification_settings
+    description: Retrieves space notification preferences and mute state for a conversation (Google Chat space, group chat, or direct message), or thread follow state when `threadId` is provided, for the authenticated user.
+    params:
+      conversationId: 'Optional. Resource name of the conversation, format: spaces/{space}. Required when `thread_id` is not specified.'
+      threadId: "Optional. Resource name of the thread, format: spaces/{space}/threads/{thread}. When set, retrieves the calling user's thread follow state instead of space notification settings."
